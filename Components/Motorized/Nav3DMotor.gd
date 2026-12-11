@@ -2,10 +2,10 @@
 class_name Nav3DMotor extends Component
 
 # TODO: Move this in game consts now that I have them
-const UNIT_ACCELERATION = 0.2
+const UNIT_ACCELERATION = 0.1
 const ENTITY_LOOKAT_SPEED = 16.0
-const UNIT_DECELERATION_DIST = 1.5
-const UNIT_MAX_DECELERATION = 0.8
+const UNIT_DECELERATION_DIST = 10.0
+const UNIT_MAX_DECELERATION = 0.6
 const UNIT_STEERING_STRENGTH = 2.0
 
 signal movement_start
@@ -14,6 +14,7 @@ signal movement_stop
 var _lookat_target: Vector3
 var _current_velocity: Vector3
 var _target_velocity: Vector3
+var _direct_movement: bool
 
 var _character: CharacterBody3D
 var _navigation_agent: NavigationAgent3D
@@ -22,12 +23,30 @@ func move_to(global_position: Vector3) -> void:
 	_navigation_agent.target_position = global_position
 	movement_start.emit()
 
-func _get_configuration_requirements() -> Array[Variant]: return [Body3DCharacter, Stats]
+func move_towards(normal: Vector3) -> void:
+	normal = normal.normalized()
+
+	if normal.length():
+		if !_direct_movement:
+			movement_start.emit()
+			_direct_movement = true
+	else:
+		movement_stop.emit()
+		_direct_movement = false
+
+	# TODO: This might still not result in the same behavior between direct and target movement but at least they both end up positioned correctly.
+	_target_velocity = (normal - Vector3.UP * _navigation_agent.path_height_offset).normalized() * C(Stats)[STATS.MOVE_SPEED]
+
+	_update_velocity()
+	_on_velocity_computed(_current_velocity)
+
+func _get_configuration_requirements() -> Array[Variant]: return [Body, Stats]
 
 func _ready() -> void:
-	_character = C(Body3DCharacter).get_collision_object()
-	_navigation_agent = C(Body3DCharacter).get_navigation_agent()
+	_character = C(Body).get_collision_object()
+	_navigation_agent = C(Body).get_navigation_agent()
 	_navigation_agent.velocity_computed.connect(_on_velocity_computed)
+	_navigation_agent.target_reached.connect(_on_target_reached)
 	_stop()
 
 func _physics_process(delta: float) -> void:
@@ -55,7 +74,7 @@ func _agent_steer(v: Vector3) -> void:
 
 func _set_velocity(_velocity: Vector3) -> void:
 	var decelerate := _navigation_agent.distance_to_target() < UNIT_DECELERATION_DIST
-	_target_velocity = _velocity if not decelerate else _velocity * max((_navigation_agent.distance_to_target() - _navigation_agent.target_desired_distance) / UNIT_DECELERATION_DIST, 1-UNIT_MAX_DECELERATION)
+	_target_velocity = _velocity if not decelerate else _velocity.lerp(_velocity * max((_navigation_agent.distance_to_target() - _navigation_agent.target_desired_distance) / UNIT_DECELERATION_DIST, 1 - UNIT_MAX_DECELERATION), .6)
 
 func _update_velocity() -> void:
 	if not _current_velocity.is_equal_approx(_target_velocity):
@@ -77,6 +96,10 @@ func _on_velocity_computed(safe_velocity: Vector3) -> void:
 		_lookat_target = look_dir
 
 	_execute_move(safe_velocity)
+
+func _on_target_reached() -> void:
+	_current_velocity = Vector3.ZERO
+	_stop()
 
 func _execute_move(_velocity: Vector3) -> void:
 	_character.velocity = _velocity # Internal velocity unrelated to member variable
