@@ -1,9 +1,11 @@
-[![Godot](https://img.shields.io/badge/Godot_Engine-4.5beta3-blue?logo=godotengine)](https://godotengine.org)
-# Mournguard Actors
-Actors for the Mournguard ECS system.
+# Mournguard-Actors
 
-Includes highly customizable three part action system (Object, Subject, Verb) and allows Components to provide possible actions to their Entity.
+Actor and interaction components for ECS entities, including action queues and navigation movement.
 
-# Requires
-- [![Mournguard-ECS](https://img.shields.io/badge/Mournguard-ECS-blue?logo=github)](https://github.com/mournguard/Mournguard-ECS)
-	- `git submodule add -- git@github.com:mournguard/Mournguard-ECS.git .\addons\Mournguard-ECS`
+## Dependencies
+
+- [Mournguard-Controls](https://github.com/mournguard/Mournguard-Controls)
+- [Mournguard-ECS](https://github.com/mournguard/Mournguard-ECS)
+- [Mournguard-RadialMenu](https://github.com/mournguard/Mournguard-RadialMenu)
+- [Mournguard-Stats](https://github.com/mournguard/Mournguard-Stats)
+- [Mournguard-Utils](https://github.com/mournguard/Mournguard-Utils)

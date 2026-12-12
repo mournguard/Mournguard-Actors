@@ -3,7 +3,7 @@ class_name Interactable extends Component
 
 static var RadialMenuTarget: Entity
 static var HoveredInteractable: Interactable
-static var InteractableDisplayLock: Lock = Lock.new("InteractableDisplay")
+static var ControllerSelectionLock: Lock = Lock.new("ControllerSelection")
 
 static func ToggleHighlights(enabled: bool) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -60,6 +60,12 @@ func on_mouse_exited(fake: bool = false) -> void:
 	hover_changed.emit(false)
 	_highlight_locks.unlock(Lock.MouseOverLock)
 
+func select() -> void:
+	_highlight_locks.lock(ControllerSelectionLock)
+
+func deselect() -> void:
+	_highlight_locks.unlock(ControllerSelectionLock)
+
 func highlight_on() -> void:
 	if Controls.lock.is_locked:
 		return
@@ -85,12 +91,12 @@ func get_options(actor: Actor) -> Array:
 	if menu_options.is_empty(): return []
 	return menu_options
 
-func get_main_option(actor: Actor) -> GameRadialMenuOption:
+func get_main_option(actor: Actor) -> RadialMenuOption:
 	if not radial_menu_renderer or not actor: return null
 	var menu_options := get_options(actor)
 	var main_option_index := radial_menu_renderer.get_main_option_index(self, actor)
 	if main_option_index < 0 or main_option_index >= menu_options.size(): return null
-	return menu_options[main_option_index] as GameRadialMenuOption
+	return menu_options[main_option_index] as RadialMenuOption
 
 func interact(actor: Actor) -> void:
 	var option := get_main_option(actor)
