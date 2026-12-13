@@ -15,7 +15,7 @@ func _ready() -> void:
 		action_queue_initialized.emit(_action_queue)
 
 	#if E().name == "Unit3D":
-		#UI.set_action_queue_actor.call_deferred(self)
+		#GameUI.set_action_queue_actor.call_deferred(self)
 
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint(): return

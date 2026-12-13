@@ -3,6 +3,7 @@ class_name Interactable extends Component
 
 static var RadialMenuTarget: Entity
 static var HoveredInteractable: Interactable
+static var SelectedInteractable: Interactable
 static var ControllerSelectionLock: Lock = Lock.new("ControllerSelection")
 static var InteractionDisplayLock: Lock = Lock.new("InteractionDisplay")
 static var _highlights_suppressed: bool = false
@@ -49,6 +50,8 @@ func _ready() -> void:
 	_highlight_locks.locked.connect(highlight_on)
 
 func _exit_tree() -> void:
+	if SelectedInteractable == self:
+		SelectedInteractable = null
 	if _menu: _menu.close()
 
 func on_mouse_entered(fake: bool = false) -> void:
@@ -66,9 +69,14 @@ func on_mouse_exited(fake: bool = false) -> void:
 	_highlight_locks.unlock(Lock.MouseOverLock)
 
 func select() -> void:
+	if SelectedInteractable and SelectedInteractable != self:
+		SelectedInteractable._highlight_locks.unlock(ControllerSelectionLock)
+	SelectedInteractable = self
 	_highlight_locks.lock(ControllerSelectionLock)
 
 func deselect() -> void:
+	if SelectedInteractable == self:
+		SelectedInteractable = null
 	_highlight_locks.unlock(ControllerSelectionLock)
 
 func highlight_on() -> void:
