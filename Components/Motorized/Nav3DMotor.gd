@@ -18,6 +18,7 @@ var _direct_movement: bool
 
 var _character: CharacterBody3D
 var _navigation_agent: NavigationAgent3D
+var _selectable: Selectable
 
 func move_to(global_position: Vector3) -> void:
 	_navigation_agent.target_position = global_position
@@ -47,7 +48,23 @@ func _ready() -> void:
 	_navigation_agent = C(Body).get_navigation_agent()
 	_navigation_agent.velocity_computed.connect(_on_velocity_computed)
 	_navigation_agent.target_reached.connect(_on_target_reached)
+	_selectable = C(Selectable)
+	if _selectable:
+		if !_selectable.selection_changed.is_connected(_on_selection_changed):
+			_selectable.selection_changed.connect(_on_selection_changed)
+		_set_avoidance_priority(_selectable.selected)
 	_stop()
+
+func _exit_tree() -> void:
+	if _selectable and _selectable.selection_changed.is_connected(_on_selection_changed):
+		_selectable.selection_changed.disconnect(_on_selection_changed)
+
+func _on_selection_changed(selected_entities: Array) -> void:
+	_set_avoidance_priority(selected_entities.has(E()))
+
+func _set_avoidance_priority(selected: bool) -> void:
+	if _navigation_agent:
+		_navigation_agent.avoidance_priority = 1.0 if selected else 0.0
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint(): return

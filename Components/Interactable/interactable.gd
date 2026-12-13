@@ -4,21 +4,34 @@ class_name Interactable extends Component
 static var RadialMenuTarget: Entity
 static var HoveredInteractable: Interactable
 static var ControllerSelectionLock: Lock = Lock.new("ControllerSelection")
+static var InteractionDisplayLock: Lock = Lock.new("InteractionDisplay")
+static var _highlights_suppressed: bool = false
 
 static func ToggleHighlights(enabled: bool) -> void:
+	_highlights_suppressed = !enabled
 	var tree := Engine.get_main_loop() as SceneTree
-	if not tree: return
+	if !tree: return
 	for interactable: Interactable in tree.get_nodes_in_group("Interactable"):
 		interactable.highlight_on() if enabled else interactable.highlight_off()
 
 static func ResetHighlights() -> void:
+	_highlights_suppressed = false
 	var tree := Engine.get_main_loop() as SceneTree
-	if not tree: return
+	if !tree: return
 	for interactable: Interactable in tree.get_nodes_in_group("Interactable"):
 		if interactable._highlight_locks.is_locked:
 			interactable.highlight_on()
 		else:
 			interactable.highlight_off()
+
+static func SetInteractionDisplayVisible(visible: bool) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if !tree: return
+	for interactable: Interactable in tree.get_nodes_in_group("Interactable"):
+		if visible:
+			interactable._highlight_locks.lock(InteractionDisplayLock)
+		else:
+			interactable._highlight_locks.unlock(InteractionDisplayLock)
 
 func _get_configuration_requirements() -> Array[Variant]: return [Body, Highlight]
 
@@ -37,14 +50,6 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _menu: _menu.close()
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_interaction_display"):
-		if Controls.lock.is_locked:
-			return
-		_highlight_locks.lock(Keybinds.InteractionDisplayLock)
-	elif event.is_action_released("toggle_interaction_display"):
-		_highlight_locks.unlock(Keybinds.InteractionDisplayLock)
 
 func on_mouse_entered(fake: bool = false) -> void:
 	if !fake and HoveredInteractable != self:
@@ -67,8 +72,7 @@ func deselect() -> void:
 	_highlight_locks.unlock(ControllerSelectionLock)
 
 func highlight_on() -> void:
-	if Controls.lock.is_locked:
-		return
+	if _highlights_suppressed: return
 
 	if C(Highlight):
 		C(Highlight).visible = true
@@ -86,13 +90,13 @@ func open_radial_menu(position: Vector2, actor: Actor) -> void:
 	)
 
 func get_options(actor: Actor) -> Array:
-	if not radial_menu_renderer or not actor: return []
+	if !radial_menu_renderer or !actor: return []
 	var menu_options := radial_menu_renderer.get_options(self, actor)
 	if menu_options.is_empty(): return []
 	return menu_options
 
 func get_main_option(actor: Actor) -> RadialMenuOption:
-	if not radial_menu_renderer or not actor: return null
+	if !radial_menu_renderer or !actor: return null
 	var menu_options := get_options(actor)
 	var main_option_index := radial_menu_renderer.get_main_option_index(self, actor)
 	if main_option_index < 0 or main_option_index >= menu_options.size(): return null
