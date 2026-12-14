@@ -8,5 +8,7 @@ Actor and interaction components for ECS entities, including action queues and n
 - [Mournguard-Selection](https://github.com/mournguard/Mournguard-Selection)
 - [Mournguard-RadialMenu](https://github.com/mournguard/Mournguard-RadialMenu)
 - [Mournguard-Stats](https://github.com/mournguard/Mournguard-Stats)
-- [Mournguard-Combat](https://github.com/mournguard/Mournguard-Combat) — provides the `STATS` keys used by `Nav3DMotor`.
 - [Mournguard-Utils](https://github.com/mournguard/Mournguard-Utils)
+
+`Stats/StatContract.tres` declares the `move_speed` stat required by
+`Nav3DMotor`.

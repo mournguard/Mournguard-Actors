@@ -36,7 +36,7 @@ func move_towards(normal: Vector3) -> void:
 		_direct_movement = false
 
 	# TODO: This might still not result in the same behavior between direct and target movement but at least they both end up positioned correctly.
-	_target_velocity = (normal - Vector3.UP * _navigation_agent.path_height_offset).normalized() * C(Stats)[STATS.MOVE_SPEED]
+	_target_velocity = (normal - Vector3.UP * _navigation_agent.path_height_offset).normalized() * C(Stats).get_value(ActorStats.MOVE_SPEED)
 
 	_update_velocity()
 	_on_velocity_computed(_current_velocity)
@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 
 func _steer() -> void:
 	var next := _navigation_agent.get_next_path_position()
-	_agent_steer((next - _character.global_position).normalized() * C(Stats)[STATS.MOVE_SPEED])
+	_agent_steer((next - _character.global_position).normalized() * C(Stats).get_value(ActorStats.MOVE_SPEED))
 
 func _agent_steer(v: Vector3) -> void:
 	_set_velocity(v)
@@ -144,6 +144,6 @@ func _stop() -> void:
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := super()
-	if !C(Stats) || !C(Stats).get(STATS.MOVE_SPEED):
-		warnings.append("Parent [Stats] component missing required ["+STATS.MOVE_SPEED+"] stat.")
+	if !C(Stats) || !C(Stats).get_value(ActorStats.MOVE_SPEED):
+		warnings.append("Parent [Stats] component missing required ["+str(ActorStats.MOVE_SPEED)+"] stat.")
 	return warnings
