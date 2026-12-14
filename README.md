@@ -10,5 +10,4 @@ Actor and interaction components for ECS entities, including action queues and n
 - [Mournguard-Stats](https://github.com/mournguard/Mournguard-Stats)
 - [Mournguard-Utils](https://github.com/mournguard/Mournguard-Utils)
 
-`Stats/StatContract.tres` declares the `move_speed` stat required by
-`Nav3DMotor`.
+`Stats/ActorStats.gd` declares the `move_speed` stat required by `Nav3DMotor`.
